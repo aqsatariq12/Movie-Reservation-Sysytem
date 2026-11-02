@@ -10,9 +10,9 @@ class EnsureCustomer
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->user() || $request->user()->isAdmin()) {
-            abort(403, 'Customer access only.');
-        }
+        $user = $request->user();
+
+        abort_unless($user && $user->isCustomer(), 403, 'Customer access only.');
 
         return $next($request);
     }

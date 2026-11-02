@@ -7,6 +7,11 @@
     $guest = auth()->user()->name ?? 'Guest';
     $list = $tickets ?? [];
     $n = count($list);
+
+    $usedCount = collect($list)->where('status', 'used')->count();
+$validCount = collect($list)->where('status', 'valid')->count();
+$voidCount = collect($list)->where('status', 'void')->count();
+
 @endphp
 
 <x-layouts.cinebook title="Your tickets · CineBook">
@@ -26,9 +31,21 @@
         {{-- Booking summary and actions --}}
         <div class="flex flex-col gap-4 md:flex-row md:items-center print:hidden">
 
-            <p class="text-xs font-semibold text-[#27866b] md:flex-1">
-                ✓ Confirmed · {{ $n }} valid {{ $n === 1 ? 'ticket' : 'tickets' }}
-            </p>
+            <div class="flex flex-wrap gap-3 text-xs font-semibold md:flex-1">
+    <span class="text-[#27866b]">
+        ✓ {{ $validCount }} Valid
+    </span>
+
+    <span class="text-[#b7791f]">
+        ✓ {{ $usedCount }} Used / Scanned
+    </span>
+
+    @if ($voidCount > 0)
+        <span class="text-[#b42335]">
+            ✕ {{ $voidCount }} Void
+        </span>
+    @endif
+</div>
 
             <p class="text-sm leading-[1.45] text-[#55564f] md:flex-1">
                 {{ $guest }} · {{ $n }} {{ $n === 1 ? 'seat' : 'seats' }}
@@ -104,6 +121,22 @@
                             <p class="mt-1 break-words">
                                 Ticket {{ $t['code'] }}
                             </p>
+
+                            <div class="mt-3">
+    @if ($t['status'] === 'used')
+        <span class="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
+            USED / SCANNED
+        </span>
+    @elseif ($t['status'] === 'void')
+        <span class="inline-flex rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700">
+            VOID
+        </span>
+    @else
+        <span class="inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-800">
+            VALID
+        </span>
+    @endif
+</div>
                         </div>
 
                         <div class="size-[148px] shrink-0 overflow-hidden rounded-lg border border-[#e5e2d8] bg-white p-2 [&>svg]:size-full">

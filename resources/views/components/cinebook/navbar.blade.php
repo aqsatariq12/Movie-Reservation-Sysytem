@@ -92,10 +92,17 @@
                         @if (auth()->user()->isAdmin())
                             <a href="{{ $url('admin.dashboard') }}"
                                 class="mt-2 flex items-center rounded-xl px-3 py-2.5 text-sm font-semibold text-cb-brand transition hover:bg-[#f7f4ee]">
-                                Dashboard
+                                Admin Dashboard
                             </a>
                         @endif
 
+                        {{-- Staff Today: visible only to staff --}}
+                        @if (auth()->user()->isStaff())
+                            <a href="{{ $url('ui.staff.today') }}"
+                                class="mt-2 flex items-center rounded-xl px-3 py-2.5 text-sm font-semibold text-cb-brand transition hover:bg-[#f7f4ee]">
+                                Staff Dashboard
+                            </a>
+                        @endif
                         {{-- Settings --}}
                         <a href="{{ $settingsUrl }}"
                             class="mt-2 flex items-center rounded-xl px-3 py-2.5 text-sm text-cb-ink transition hover:bg-[#f7f4ee]">

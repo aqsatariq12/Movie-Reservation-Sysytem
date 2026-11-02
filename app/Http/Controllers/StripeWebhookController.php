@@ -15,7 +15,9 @@ use Stripe\Webhook;
 use UnexpectedValueException;
 use App\Services\StripePaymentService;
 use App\Actions\Tickets\IssueTicketsForBooking;
-
+use App\Mail\BookingConfirmedMail;
+use Throwable;
+use Illuminate\Support\Facades\Mail;
 class StripeWebhookController extends Controller
 {
     public function __construct(
@@ -480,10 +482,10 @@ class StripeWebhookController extends Controller
                 ]);
 
             // Confirm only after the seat allocations have been verified.
-            if (
-                $booking->status ===
-                \App\Enums\BookingStatus::PendingPayment
-            ) {
+            $shouldSendConfirmationEmail =
+                $booking->status === \App\Enums\BookingStatus::PendingPayment;
+
+            if ($shouldSendConfirmationEmail) {
                 $booking->update([
                     'status' => 'confirmed',
                     'confirmed_at' => now(),
@@ -492,6 +494,30 @@ class StripeWebhookController extends Controller
 
             // This action is idempotent for already-issued tickets.
             $this->issueTickets->handle($booking->refresh());
+
+            // Send confirmation email only after the transaction commits.
+            if ($shouldSendConfirmationEmail) {
+                DB::afterCommit(function () use ($booking) {
+                    try {
+                        $booking->load([
+                            'user',
+                            'showtime.movie',
+                            'bookingSeats.seat',
+                        ]);
+
+                        if ($booking->user?->email) {
+                            Mail::to($booking->user->email)
+                                ->send(new BookingConfirmedMail($booking));
+                        }
+                    } catch (Throwable $exception) {
+                        Log::error('Booking-confirmation email could not be sent.', [
+                            'booking_id' => $booking->id,
+                            'error' => $exception->getMessage(),
+                        ]);
+                    }
+                });
+            }
+
             return;
         }
 

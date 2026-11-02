@@ -8,10 +8,13 @@ use App\Enums\HoldStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\HoldSeatsRequest;
 use App\Models\Hold;
+use App\Mail\BookingCreatedMail;
 use App\Models\Setting;
 use App\Models\Showtime;
 use Illuminate\Support\Facades\Gate;
-
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 class HoldController extends Controller
 {
     public function store(
@@ -25,9 +28,27 @@ class HoldController extends Controller
             $request->seatIds()
         );
 
+        // Send booking-created email after the booking transaction commits.
+        try {
+            $booking->load([
+                'user',
+                'showtime.movie',
+                'bookingSeats.seat',
+            ]);
+
+            if ($booking->user?->email) {
+                Mail::to($booking->user->email)
+                    ->send(new BookingCreatedMail($booking));
+            }
+        } catch (Throwable $exception) {
+            Log::error('Booking-created email could not be sent.', [
+                'booking_id' => $booking->id,
+                'error' => $exception->getMessage(),
+            ]);
+        }
+
         return redirect()->route('holds.show', $booking->hold_id);
     }
-
     public function show(Hold $hold)
     {
         Gate::authorize('view', $hold);

@@ -24,7 +24,11 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\RefundController;
-
+use App\Http\Controllers\Admin\TicketScannerController;
+use App\Http\Controllers\Staff\TodayShowtimesController;
+use App\Http\Controllers\Staff\BookingLookupController;
+use App\Http\Controllers\Staff\AdmittedResultController;
+use App\Http\Controllers\Staff\ShowRosterController;
 
 Route::get('/', HomeController::class)->name('home');
 
@@ -60,6 +64,52 @@ Route::middleware(['auth', 'verified', 'customer'])->group(function () {
         ->name('holds.destroy');
 
 });
+
+/*
+|--------------------------------------------------------------------------
+| Staff Routes
+|--------------------------------------------------------------------------
+*/
+
+// Staff-only ticket scanner
+Route::middleware(['auth', 'verified', 'staff'])
+    ->prefix('staff')
+    ->name('ui.staff.')
+    ->group(function () {
+        Route::get('/ticket-scanner', [TicketScannerController::class, 'index'])
+            ->name('scanner');
+
+        Route::post('/ticket-scanner/scan', [TicketScannerController::class, 'scan'])
+            ->name('scanner.scan');
+
+        Route::get('/admitted', [AdmittedResultController::class, 'index'])
+            ->name('admitted');
+
+        Route::get('/scan', function () {
+            return redirect()->route('ui.staff.scanner');
+        })->name('scan');
+    });
+
+// Staff and admin operational pages
+Route::middleware(['auth', 'verified', 'staff_or_admin'])
+    ->prefix('staff')
+    ->name('ui.staff.')
+    ->group(function () {
+        Route::get('/today', [TodayShowtimesController::class, 'index'])
+            ->name('today');
+
+        Route::get('/lookup', [BookingLookupController::class, 'index'])
+            ->name('lookup');
+
+        Route::get('/roster', [ShowRosterController::class, 'index'])
+            ->name('roster');
+
+        Route::view('/rejections', 'staff.six-rejection-results')
+            ->name('rejections');
+
+        Route::view('/supporting-customer', 'staff.supporting-customer')
+            ->name('supporting-customer');
+    });
 
 Route::middleware(['auth', 'verified', 'admin'])
     ->prefix('admin')

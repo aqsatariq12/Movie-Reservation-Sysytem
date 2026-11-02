@@ -16,6 +16,10 @@ class LoginResponse implements LoginResponseContract
             return redirect()->route('admin.dashboard');
         }
 
+        if ($user && $user->isStaff()) {
+            return redirect()->route('ui.staff.today');
+        }
+
         return redirect()->intended(route('home'));
     }
 }
