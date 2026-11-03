@@ -1,4 +1,4 @@
-﻿@php
+@php
     $resultLabels = [
         'admitted' => 'ADMITTED',
         'already_used' => 'ALREADY USED',
@@ -38,7 +38,12 @@
     $seatType = $latestScan?->ticket?->bookingSeat?->seat?->type;
 @endphp
 
-<x-layouts::staff active="scan" title="Scan Result - CineBook Staff">
+@extends('layouts.staff')
+
+@section('title', 'Scan Result - CineBook Staff')
+@section('active', 'scan')
+
+@section('content')
     <div class="mx-auto flex max-w-[1440px] flex-col gap-6">
 
         {{-- Page heading --}}
@@ -292,4 +297,4 @@
             });
         });
     </script>
-</x-layouts::staff>
+@endsection

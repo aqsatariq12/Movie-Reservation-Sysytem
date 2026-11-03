@@ -79,7 +79,8 @@ class MovieController extends Controller
             ];
         });
 
-        return view('movies.show', compact('movie', 'showtimes'));
+        return view('movies.show', compact('movie', 'showtimes'))
+    ->with('salesCutoff', 15);
     }
 
 }

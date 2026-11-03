@@ -1,4 +1,4 @@
-﻿@php
+@php
     $qr = function (string $seed) {
         $s = crc32($seed);
         $out = '';

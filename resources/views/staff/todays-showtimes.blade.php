@@ -1,4 +1,4 @@
-﻿@php
+@php
     $currentTime = now();
 
     $nearestShow = $showtimes->first(function ($showtime) use ($currentTime) {
@@ -51,7 +51,12 @@
     });
 @endphp
 
-<x-layouts::staff active="today" title="Today - CineBook Staff">
+@extends('layouts.staff')
+
+@section('title', 'Today - CineBook Staff')
+@section('active', 'today')
+
+@section('content')
     <div class="mx-auto flex max-w-[1440px] flex-col gap-6">
         <div>
             <p class="text-xs uppercase">
@@ -165,4 +170,4 @@
             </p>
         </div>
     </div>
-</x-layouts::staff>
+@endsection

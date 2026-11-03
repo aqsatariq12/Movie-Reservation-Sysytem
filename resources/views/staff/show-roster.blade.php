@@ -1,4 +1,9 @@
-﻿<x-layouts::staff active="roster" title="Show roster - CineBook Staff">
+@extends('layouts.staff')
+
+@section('title', 'Show roster - CineBook Staff')
+@section('active', 'roster')
+
+@section('content')
     <div class="mx-auto flex max-w-[1440px] flex-col gap-6">
         <div>
             <p class="text-xs uppercase">
@@ -109,4 +114,4 @@
             </p>
         </div>
     </div>
-</x-layouts::staff>
+@endsection

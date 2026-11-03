@@ -1,4 +1,9 @@
-﻿<x-layouts::staff active="lookup" title="Reference lookup - CineBook Staff">
+@extends('layouts.staff')
+
+@section('title', 'Reference lookup - CineBook Staff')
+@section('active', 'lookup')
+
+@section('content')
     <div class="mx-auto flex max-w-[1440px] flex-col gap-6">
         <div>
             <p class="text-xs uppercase">Entry desk - Booking assistance</p>
@@ -226,4 +231,4 @@
             </div>
         @endif
     </div>
-</x-layouts::staff>
+@endsection

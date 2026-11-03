@@ -1,4 +1,4 @@
-﻿@extends('layouts.staff')
+@extends('layouts.staff')
 
 @section('content')
 <div id="staff-ticket-scanner" class="space-y-7 text-[#f4f7ff]">

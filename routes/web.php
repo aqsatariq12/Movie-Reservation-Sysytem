@@ -29,6 +29,7 @@ use App\Http\Controllers\Staff\TodayShowtimesController;
 use App\Http\Controllers\Staff\BookingLookupController;
 use App\Http\Controllers\Staff\AdmittedResultController;
 use App\Http\Controllers\Staff\ShowRosterController;
+use Illuminate\Support\Facades\Schema;
 
 Route::get('/', HomeController::class)->name('home');
 
@@ -209,7 +210,7 @@ Route::middleware(['auth', 'verified', 'admin'])
                 \App\Enums\WebhookEventStatus::Failed->value
             )->count();
 
-            $failedJobs = \Illuminate\Support\Facades\Schema::hasTable('failed_jobs')
+            $failedJobs = Schema::hasTable('failed_jobs')
                 ? \Illuminate\Support\Facades\DB::table('failed_jobs')->count()
                 : 0;
 

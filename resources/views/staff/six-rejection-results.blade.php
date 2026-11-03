@@ -1,4 +1,4 @@
-﻿@php
+@php
     $cards = [
         [
             'title' => 'Already used', 'icon' => 'x-circle', 'color' => '#ff6b81',
@@ -45,7 +45,12 @@
     ];
 @endphp
 
-<x-layouts::staff active="scan" title="Scan results - CineBook Staff">
+@extends('layouts.staff')
+
+@section('title', 'Scan results - CineBook Staff')
+@section('active', 'scan')
+
+@section('content')
     <div class="mx-auto flex max-w-[1440px] flex-col gap-6">
         <div>
             <p class="text-xs uppercase">Cinebook - Companion states</p>
@@ -91,4 +96,4 @@
             @endforeach
         </div>
     </div>
-</x-layouts::staff>
+@endsection
